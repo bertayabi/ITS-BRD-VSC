@@ -1,35 +1,79 @@
-; Ziel: Primzahlen von 2 bis einschließlich 1000 bestimmen
-;
-; SIEB: Das Feld vorbereiten
-; Der Index ist die untersuchte Zahl, eine 1 markiert einen Kandidaten
-;
-; 0 und 1 sind keine primzahlen, selbsterklärend
-; feld[0] = 0; 
-; feld[1] = 0;
-;
-; for (i = 2; i <= 1000; i++) {
-;     feld[i] = 1;
-; }
-;
-; nur noch markierte Zahlen p bearbeiten
-; bei p*p beginnen, weil kleinere echte Vielfache schon gestrichen sind
-;
-; for (p = 2; p * p <= 1000; p++) {
-;     if (feld[p] == 1) {
-;         for (i = p; p * i <= 1000; i++) {
-;             m = p * i;
-;             feld[m] = 0;
-;         }
-;     }
-; }
-;
-; ABSPEICHERN: Jede Zahl mit einrr 1 ins Ergebnisfeld übernehmen
-; anzahl ist der nächste freie index im ergebnisfeld
-;
-; anzahl = 0;
-; for (i = 2; i <= 1000; i++) {
-;     if (feld[i] == 1) {
-;         ergebnis[anzahl] = i;
-;         anzahl = anzahl + 1;
-;     }
-; }
+
+
+
+feld 			SPACE 1001
+ergebnis 		SPACE 336
+
+for_01				;feld vorbereiten bzw 1 setzen
+					mov r1,#2		      ;i feldindex
+					mov r0,#1000
+					ldr r2,=feld
+					mov r3,#1
+
+until_01
+					cmp r1,r0             ; bis i > 1000
+					bhi enddo_01
+do_01
+					strb r3,[r2,r1]       ;r3 (1) an adresse r2+r1 speichcern
+step_01
+					add r1,#1
+					b	until_01          ;nächsten i
+enddo_01
+
+
+for_02              ;kandidaten p prüfen
+					mov r1,#2			  ;p
+					mov r5,#0
+until_02
+					mul r4,r1,r1		  ;r4 = p*p startwert m
+					cmp r4,r0             ; =< 1000 
+					bhi enddo_02
+do_02
+	if_01
+					ldrb r7,[r2,r1]       ;feld[p] lesen
+					cmp r3,r7
+					bne endif_01          ;wenn gestrichen zum nächsten p
+	then_01
+		for_03      ;vielfache raus
+					mov r6,r4			  ;m
+		until_03
+					cmp r6,r0
+					bhi enddo_03          ;m <= 1000
+		do_03
+					strb r5,[r2,r6]       ;feld[p] = 0
+		step_03
+					add r6,r1             ;m += p
+					b	until_03
+		enddo_03
+
+	endif_01
+step_02
+					add r1,#1             ;p++
+					b   until_02
+enddo_02
+
+
+for_04              ;übrigen
+					mov r1,#2		;i
+					mov r6,#0		;anzahl*2
+					ldr r5,=ergebnis
+until_04
+					cmp r1,r0
+					bhi enddo_04
+do_04
+	if_02
+					ldrb r7,[r2,r1]
+					cmp r3,r7
+					bne endif_02
+	then_02
+					strh r1,[r5,r6]
+					add	r6,#2
+	endif_02
+step_04
+					add r1,#1
+					b until_04
+enddo_04
+					mov r1,#2
+					udiv r6,r1		;anzahl der Primzahlen
+
+
