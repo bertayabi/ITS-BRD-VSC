@@ -53,20 +53,20 @@ step_02
 enddo_02
 
 
-for_04              ;übrigen
-					mov r1,#2		;i
-					mov r6,#0		;anzahl*2
+for_04              ;übrigen primzahlen ins ergebnisfeld
+					mov r1,#2		      ;i
+					mov r6,#0		      ;byte offset
 					ldr r5,=ergebnis
 until_04
-					cmp r1,r0
+					cmp r1,r0             ;<= 1000
 					bhi enddo_04
 do_04
 	if_02
-					ldrb r7,[r2,r1]
+					ldrb r7,[r2,r1]       ; feld[i]
 					cmp r3,r7
 					bne endif_02
 	then_02
-					strh r1,[r5,r6]
+					strh r1,[r5,r6]       ;primzahl i wird am offset ins erg geschr
 					add	r6,#2
 	endif_02
 step_04
@@ -74,6 +74,6 @@ step_04
 					b until_04
 enddo_04
 					mov r1,#2
-					udiv r6,r1		;anzahl der Primzahlen
+					udiv r6,r1		      ;anzahl der Primzahlen
 
 
